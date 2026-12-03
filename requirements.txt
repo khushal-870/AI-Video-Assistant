@@ -47,3 +47,5 @@ groq
 langchain_groq
 langchain-chroma
 langchain-text-splitters
+
+audioop-lts; python_version >= "3.13"
