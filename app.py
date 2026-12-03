@@ -31,6 +31,10 @@ try:
     if "WHISPER_MODEL" in st.secrets:
         os.environ["WHISPER_MODEL"] = st.secrets["WHISPER_MODEL"]
 
+    # NEW: YouTube cookies (optional) for the yt-dlp fallback
+    if "YT_COOKIES" in st.secrets:
+        os.environ["YT_COOKIES"] = st.secrets["YT_COOKIES"]
+
 except Exception:
     pass
 
@@ -41,6 +45,22 @@ from core.transcriber import transcribe_all
 from core.summarizer import summarize, generate_title
 from core.extractor import extract_all_details
 from core.rag_engine import build_rag_chain, ask_question
+
+# NEW: YouTube captions (avoids the 403 download block)
+import re
+from youtube_transcript_api import YouTubeTranscriptApi
+
+
+def get_yt_transcript(url):
+    """Try to fetch YouTube captions directly. Returns None if unavailable."""
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url)
+    if not m:
+        return None
+    try:
+        fetched = YouTubeTranscriptApi().fetch(m.group(1), languages=["en", "hi"])
+        return " ".join(s.text for s in fetched)
+    except Exception:
+        return None
 
 
 # --------------------------------------------------
@@ -234,9 +254,9 @@ st.markdown("---")
 
 if run_btn:
 
-    if not source.strip():
+    if not source.strip() and uploaded_file is None:
 
-        st.error("Please enter a YouTube URL or file path.")
+        st.error("Please enter a YouTube URL or upload a file.")
 
     else:
 
@@ -248,45 +268,48 @@ if run_btn:
 
         try:
 
-            # STEP 1: AUDIO PROCESSING
+            # STEP 1 + 2: GET TRANSCRIPT
+            # (YouTube captions first, then original download + transcription)
 
-            status.info("🔊 Processing audio...")
-            
+            status.info("🔊 Getting transcript...")
+
             import os
 
-            if uploaded_file is not None:
+            transcript = None
 
-                os.makedirs("downloads", exist_ok=True)
+            if uploaded_file is None and source.strip():
 
-                upload_path = os.path.join(
-                    "downloads",
-                    os.path.basename(uploaded_file.name)
-                )
+                transcript = get_yt_transcript(source.strip())
 
-                with open(upload_path, "wb") as f:
-                    f.write(uploaded_file.getbuffer())
+            if not transcript:
 
-                source_to_process = upload_path
+                status.info("🔊 Processing audio...")
 
-            elif source.strip():
+                if uploaded_file is not None:
 
-                source_to_process = source.strip()
+                    os.makedirs("downloads", exist_ok=True)
 
-            else:
+                    upload_path = os.path.join(
+                        "downloads",
+                        os.path.basename(uploaded_file.name)
+                    )
 
-                st.error("Please enter a YouTube URL or upload a file.")
-                st.stop()
+                    with open(upload_path, "wb") as f:
+                        f.write(uploaded_file.getbuffer())
 
-            chunks = process_input(source_to_process)
+                    source_to_process = upload_path
 
-            progress.progress(15)
+                else:
 
+                    source_to_process = source.strip()
 
-            # STEP 2: TRANSCRIPTION
+                chunks = process_input(source_to_process)
 
-            status.info("📝 Transcribing audio...")
+                progress.progress(15)
 
-            transcript = transcribe_all(chunks, language)
+                status.info("📝 Transcribing audio...")
+
+                transcript = transcribe_all(chunks, language)
 
             if not transcript or not transcript.strip():
                 raise ValueError(

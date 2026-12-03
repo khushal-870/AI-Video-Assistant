@@ -13,6 +13,19 @@ CHUNK_MINUTES = 10
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 
+def _get_cookie_file():
+    """Return a cookies.txt path if available (secret YT_COOKIES or local file)."""
+    cookies_text = os.getenv("YT_COOKIES")
+    if cookies_text:
+        path = os.path.join(DOWNLOAD_DIR, "yt_cookies.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(cookies_text)
+        return path
+    if os.path.isfile("cookies.txt"):
+        return "cookies.txt"
+    return None
+
+
 def download_youtube_audio(url: str) -> str:
 
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
@@ -39,7 +52,15 @@ def download_youtube_audio(url: str) -> str:
         # Add these two lines here
         "extractor_retries": 3,
         "retries": 3,
+
+        # NEW: helps avoid HTTP 403 on cloud servers
+        "http_headers": {"User-Agent": "Mozilla/5.0"},
     }
+
+    # NEW: use YouTube cookies if provided
+    cookie_file = _get_cookie_file()
+    if cookie_file:
+        ydl_opts["cookiefile"] = cookie_file
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
