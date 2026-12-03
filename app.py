@@ -2,8 +2,26 @@
 import streamlit as st
 from dotenv import load_dotenv
 
-# Load environment variables before importing project modules
 load_dotenv()
+
+import os
+
+load_dotenv()
+
+if "GROQ_API_KEY" in st.secrets:
+    os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+
+if "GROQ_MODEL" in st.secrets:
+    os.environ["GROQ_MODEL"] = st.secrets["GROQ_MODEL"]
+
+if "SARVAM_API_KEY" in st.secrets:
+    os.environ["SARVAM_API_KEY"] = st.secrets["SARVAM_API_KEY"]
+
+if "SARVAM_STT_MODEL" in st.secrets:
+    os.environ["SARVAM_STT_MODEL"] = st.secrets["SARVAM_STT_MODEL"]
+
+if "WHISPER_MODEL" in st.secrets:
+    os.environ["WHISPER_MODEL"] = st.secrets["WHISPER_MODEL"]
 
 from utils.audio_processor import process_input
 from core.transcriber import transcribe_all
