@@ -14,27 +14,31 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 
 def download_youtube_audio(url: str) -> str:
-    """Download YouTube audio and convert it into 16 kHz mono WAV."""
 
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
 
     ydl_opts = {
         "format": "bestaudio/best",
         "outtmpl": output_path,
+
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
                 "preferredcodec": "wav",
+                "preferredquality": "192",
             }
         ],
-        "postprocessor_args": {
-            "ffmpeg": [
-                "-ac", str(CHANNELS),
-                "-ar", str(SAMPLE_RATE)
-            ]
-        },
-        "quiet": True,
+
+        "postprocessor_args": [
+            "-ac", "1",
+            "-ar", "16000"
+        ],
+
         "noplaylist": True,
+
+        # Add these two lines here
+        "extractor_retries": 3,
+        "retries": 3,
     }
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
