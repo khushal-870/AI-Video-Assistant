@@ -165,8 +165,13 @@ with st.sidebar:
     st.markdown("### Input Source")
 
     source = st.text_input(
-        "YouTube URL or local audio/video file path",
-        placeholder="Paste YouTube URL or file path..."
+    "YouTube URL",
+    placeholder="Paste YouTube URL..."
+    )
+
+    uploaded_file = st.file_uploader(
+        "Or upload an audio/video file",
+        type=["mp3", "wav", "mp4", "m4a", "webm"]
     )
 
     language = st.selectbox(
@@ -233,8 +238,33 @@ if run_btn:
             # STEP 1: AUDIO PROCESSING
 
             status.info("🔊 Processing audio...")
+            
+            import os
 
-            chunks = process_input(source)
+            if uploaded_file is not None:
+
+                os.makedirs("downloads", exist_ok=True)
+
+                upload_path = os.path.join(
+                    "downloads",
+                    os.path.basename(uploaded_file.name)
+                )
+
+                with open(upload_path, "wb") as f:
+                    f.write(uploaded_file.getbuffer())
+
+                source_to_process = upload_path
+
+            elif source.strip():
+
+                source_to_process = source.strip()
+
+            else:
+
+                st.error("Please enter a YouTube URL or upload a file.")
+                st.stop()
+
+            chunks = process_input(source_to_process)
 
             progress.progress(15)
 
