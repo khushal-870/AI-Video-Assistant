@@ -2,12 +2,6 @@
 
 An AI-powered Video and Meeting Assistant that transforms YouTube videos and audio recordings into meaningful insights. It automatically transcribes conversations, generates meeting summaries, extracts important information, and allows users to interact with their meeting transcripts through an AI-powered chatbot.
 
-## 🚀 Live Demo
-
-**Try the application here:**
-
-🔗 [AI Video Assistant – Live Application](https://ai-video-assistant-ulgy2vuiemnyls6tcv6zc7.streamlit.app/)
-
 ## ✨ Features
 
 - **Audio & Video Processing:** Process YouTube videos and local audio/video files.
@@ -147,12 +141,6 @@ The application requires API credentials for its external AI services:
 - `SARVAM_API_KEY`
 
 Additional model configuration variables can be found in the `.env` example above.
-
-## 🌐 Deployment
-
-The application is deployed using **Streamlit Community Cloud**.
-
-🔗 **Live Application:** https://ai-video-assistant-ulgy2vuiemnyls6tcv6zc7.streamlit.app/
 
 ## 👨‍💻 Author
 
